@@ -35,21 +35,21 @@ void CCloseTrackpadGesture::begin(const ITrackpadGesture::STrackpadGestureBegin&
         return;
 
     m_window->flushPendingGeometry();
-    m_alphaFrom = m_window->presentation().alphaGoal(WINDOW_ALPHA_FADE);
+    m_alphaFrom = m_window->presentation().alphaGoal(eWindowAlpha::WINDOW_ALPHA_FADE);
     m_posFrom   = m_window->position(Desktop::View::IGeometric::GEOMETRIC_GOAL);
     m_sizeFrom  = m_window->size(Desktop::View::IGeometric::GEOMETRIC_GOAL);
 
     // FIXME: this shouldn't be needed but it is because style is decided by the fuckin anim from this
     m_window->positionAnimation()->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsOut"));
     m_window->sizeAnimation()->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsOut"));
-    m_window->presentation().alpha(WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeOut"));
+    m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeOut"));
 
     const auto OUTCTX = m_window->presentation().animateOut();
     m_alphaTo         = OUTCTX.alpha.to;
     m_posTo           = OUTCTX.pos.to;
     m_sizeTo          = OUTCTX.size.to;
 
-    m_window->presentation().alpha(WINDOW_ALPHA_FADE)->setValueAndWarp(m_alphaFrom);
+    m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setValueAndWarp(m_alphaFrom);
     m_window->positionAnimation()->setValueAndWarp(m_posFrom);
     m_window->sizeAnimation()->setValueAndWarp(m_sizeFrom);
 
@@ -66,7 +66,7 @@ void CCloseTrackpadGesture::update(const ITrackpadGesture::STrackpadGestureUpdat
 
     const auto FADEPERCENT = std::clamp(m_lastDelta / MAX_DISTANCE, 0.F, 1.F);
 
-    m_window->presentation().alpha(WINDOW_ALPHA_FADE)->setValueAndWarp(std::lerp(m_alphaFrom, m_alphaTo, FADEPERCENT));
+    m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setValueAndWarp(std::lerp(m_alphaFrom, m_alphaTo, FADEPERCENT));
     m_window->positionAnimation()->setValueAndWarp(lerpVal(m_posFrom, m_posTo, FADEPERCENT));
     m_window->sizeAnimation()->setValueAndWarp(lerpVal(m_sizeFrom, m_sizeTo, FADEPERCENT));
 
@@ -90,22 +90,22 @@ void CCloseTrackpadGesture::end(const ITrackpadGesture::STrackpadGestureEnd& e) 
         // FIXME: this shouldn't be needed but it is because style is decided by the fuckin anim from this
         m_window->positionAnimation()->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsMove"));
         m_window->sizeAnimation()->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsMove"));
-        m_window->presentation().alpha(WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fade"));
+        m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fade"));
 
-        *m_window->presentation().alpha(WINDOW_ALPHA_FADE) = m_alphaFrom;
+        *m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE) = m_alphaFrom;
         m_window->move(m_posFrom);
         m_window->resize(m_sizeFrom);
         return;
     }
 
     // commence. Close the window and restore our current state to avoid a harsh anim
-    const auto CURRENT_ALPHA = m_window->presentation().alphaValue(WINDOW_ALPHA_FADE);
+    const auto CURRENT_ALPHA = m_window->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FADE);
     const auto CURRENT_POS   = m_window->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
     const auto CURRENT_SIZE  = m_window->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
 
     Desktop::focusState()->window()->sendClose();
 
-    m_window->presentation().alpha(WINDOW_ALPHA_FADE)->setValueAndWarp(CURRENT_ALPHA);
+    m_window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setValueAndWarp(CURRENT_ALPHA);
     m_window->positionAnimation()->setValueAndWarp(CURRENT_POS);
     m_window->sizeAnimation()->setValueAndWarp(CURRENT_SIZE);
 
@@ -147,7 +147,7 @@ void CCloseTrackpadGesture::end(const ITrackpadGesture::STrackpadGestureEnd& e) 
             window->layoutTarget()->recalc();
             window->presentation().refreshValues();
             window->sendWindowSize(true);
-            *window->presentation().alpha(WINDOW_ALPHA_FADE) = 1.F;
+            *window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE) = 1.F;
         },
         nullptr);
     trackpadCloseTimers.emplace_back(timer);

@@ -4,45 +4,46 @@
 #include "../../../output/Monitor.hpp"
 #include "../../../output/MonitorWindowTransaction.hpp"
 #include "../../../render/Renderer.hpp"
+#include "config/shared/Types.hpp"
 
 #include <utility>
 
 using namespace Desktop::View;
 
-Vector2D CWindow::position(eGeometricValueType type) const {
-    if (type == GEOMETRIC_GOAL && m_pendingGeometry)
+Vector2D CWindow::position(CGeometricMovableAnimated::eGeometricValueType type) const {
+    if (type == CGeometricMovableAnimated::eGeometricValueType::GEOMETRIC_GOAL && m_pendingGeometry)
         return m_pendingGeometry->box.pos();
 
-    return CGeometricMovableAnimated::position(type);
+    return position(type);
 }
 
-Vector2D CWindow::size(eGeometricValueType type) const {
-    if (type == GEOMETRIC_GOAL && m_pendingGeometry)
+Vector2D CWindow::size(CGeometricMovableAnimated::eGeometricValueType type) const {
+    if (type == CGeometricMovableAnimated::eGeometricValueType::GEOMETRIC_GOAL && m_pendingGeometry)
         return m_pendingGeometry->box.size();
 
-    return CGeometricMovableAnimated::size(type);
+    return size(type);
 }
 
-CBox CWindow::geometricBox(eGeometricValueType type) const {
+CBox CWindow::geometricBox(CGeometricMovableAnimated::eGeometricValueType type) const {
     return {position(type), size(type)};
 }
 
 void CWindow::move(const Vector2D& position) {
     if (m_pendingGeometry) {
-        setBox({position, size(GEOMETRIC_GOAL)});
+        setBox({position, size(CGeometricMovableAnimated::eGeometricValueType::GEOMETRIC_GOAL)});
         return;
     }
 
-    CGeometricMovableAnimated::move(position);
+    move(position);
 }
 
 void CWindow::resize(const Vector2D& size) {
     if (m_pendingGeometry) {
-        setBox({position(GEOMETRIC_GOAL), size});
+        setBox({position(CGeometricMovableAnimated::eGeometricValueType::GEOMETRIC_GOAL), size});
         return;
     }
 
-    CGeometricMovableAnimated::resize(size);
+    resize(size);
 }
 
 void CWindow::setBox(const CBox& box) {
@@ -53,7 +54,7 @@ void CWindow::setBox(const CBox& box) {
 
     cancelPendingGeometry();
 
-    CGeometricMovableAnimated::setBox(box);
+    setBox(box);
 }
 
 void CWindow::finishAnimation() {
@@ -62,7 +63,7 @@ void CWindow::finishAnimation() {
         return;
     }
 
-    CGeometricMovableAnimated::finishAnimation();
+    finishAnimation();
 }
 
 void CWindow::stageGeometry(const CBox& box) {
@@ -86,7 +87,7 @@ void CWindow::flushPendingGeometry() {
 }
 
 bool CWindow::pendingGeometryResizes() const {
-    return m_pendingGeometry && m_pendingGeometry->box.size() != CGeometricMovableAnimated::size(GEOMETRIC_GOAL);
+    return m_pendingGeometry && m_pendingGeometry->box.size() != size(CGeometricMovableAnimated::eGeometricValueType::GEOMETRIC_GOAL);
 }
 
 void CWindow::applyPendingGeometry() {
@@ -99,16 +100,16 @@ void CWindow::applyPendingGeometry() {
     const auto SELF = m_self.lock();
     g_pHyprRenderer->damageWindow(SELF);
 
-    CGeometricMovableAnimated::setBox(PENDING->box);
+    setBox(PENDING->box);
 
-    static auto PANIMATIONS   = CConfigValue<Config::INTEGER>("animations:enabled");
-    const bool  WARP_POSITION = PENDING->warp || m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !m_realPosition->enabled());
-    const bool  WARP_SIZE     = PENDING->warp || m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !m_realSize->enabled());
+    static CConfigValue<Config::INTEGER> PANIMATIONS   = CConfigValue<Config::INTEGER>("animations:enabled");
+    const bool  WARP_POSITION = PENDING->warp || m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !m_geometricMovableAnimated.positionAnimation()->enabled());
+    const bool  WARP_SIZE     = PENDING->warp || m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !m_geometricMovableAnimated.sizeAnimation()->enabled());
 
     if (WARP_POSITION)
-        m_realPosition->warp();
+        m_geometricMovableAnimated.positionAnimation()->warp();
     if (WARP_SIZE)
-        m_realSize->warp();
+        m_geometricMovableAnimated.sizeAnimation()->warp();
 
     if (!m_pendingGeometry)
         presentation().applyPendingState();

@@ -242,15 +242,15 @@ std::expected<void, std::string> CLuaEventHandler::addCustomEvent(SP<Event::CEve
     auto listener = event->m_event.listen([this, event](const std::vector<CEventBus::CCustomEvent::ValidVariant>& args) {
         dispatch(event->m_name, event->m_argTypes.size(), [args](lua_State* L) {
             for (const auto& arg : args) {
-                switch (arg.index()) {
-                    case CEventBus::CCustomEvent::TYPE_BOOL: lua_pushboolean(L, std::get<bool>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_INT: lua_pushinteger(L, std::get<int>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_DOUBLE: lua_pushnumber(L, std::get<double>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_STRING: lua_pushstring(L, std::get<std::string>(arg).c_str()); break;
-                    case CEventBus::CCustomEvent::TYPE_WINDOW: CLuaWindow::push(L, std::get<PHLWINDOWREF>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_WORKSPACE: CLuaWorkspace::push(L, std::get<PHLWORKSPACEREF>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_LAYER_SURFACE: CLuaLayerSurface::push(L, std::get<PHLLSREF>(arg)); break;
-                    case CEventBus::CCustomEvent::TYPE_MONITOR: CLuaMonitor::push(L, std::get<PHLMONITORREF>(arg)); break;
+                switch (static_cast<CEventBus::CCustomEvent::eType>(arg.index())) {
+                    case CEventBus::CCustomEvent::eType::TYPE_BOOL: lua_pushboolean(L, std::get<bool>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_INT: lua_pushinteger(L, std::get<int>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_DOUBLE: lua_pushnumber(L, std::get<double>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_STRING: lua_pushstring(L, std::get<std::string>(arg).c_str()); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_WINDOW: CLuaWindow::push(L, std::get<PHLWINDOWREF>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_WORKSPACE: CLuaWorkspace::push(L, std::get<PHLWORKSPACEREF>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_LAYER_SURFACE: CLuaLayerSurface::push(L, std::get<PHLLSREF>(arg)); break;
+                    case CEventBus::CCustomEvent::eType::TYPE_MONITOR: CLuaMonitor::push(L, std::get<PHLMONITORREF>(arg)); break;
                 }
             }
         });

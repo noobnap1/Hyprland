@@ -12,7 +12,7 @@ namespace Render {
 
 namespace Desktop::View {
     class CWindow;
-    enum eWindowUpdateSource : uint8_t;
+    enum class eWindowUpdateSource : uint8_t;
 
     class CWindowEffectsController {
       public:

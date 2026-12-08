@@ -20,6 +20,7 @@
 #include <hyprutils/animation/AnimatedVariable.hpp>
 #include <hyprutils/animation/AnimationManager.hpp>
 #include <cmath>
+#include <string_view>
 
 using namespace Animation;
 
@@ -51,7 +52,7 @@ static void updateVariable(CAnimatedVariable<VarType>& av, const float POINTY, b
     }
 
     const auto DELTA = av.goal() - av.begun();
-    av.value()       = av.begun() + DELTA * POINTY;
+    av.value()       = av.begun() + (DELTA * POINTY);
 }
 
 static void updateColorVariable(CAnimatedVariable<CHyprColor>& av, const float POINTY, bool warp = false) {
@@ -137,7 +138,7 @@ static void handleUpdate(CAnimatedVariable<VarType>& av, bool warp) {
         if (!ws->m_monitor.lock())
             return;
     } else if (auto ls = av.m_Context.pLayer.lock()) {
-        if (!State::monitorState()->query().vec(ls->position(Desktop::View::IGeometric::GEOMETRIC_GOAL) + ls->size(Desktop::View::IGeometric::GEOMETRIC_GOAL) / 2.F).run())
+        if (!State::monitorState()->query().vec(ls->position(Desktop::View::IGeometric::GEOMETRIC_GOAL) + (ls->size(Desktop::View::IGeometric::GEOMETRIC_GOAL) / 2.F)).run())
             return;
         animationsDisabled = animationsDisabled || ls->m_ruleApplicator->noanim().valueOrDefault();
     }
@@ -304,7 +305,7 @@ void CHyprAnimationManager::tick() {
         if (!owner.window || !owner.trackWindowMotion)
             continue;
 
-        owner.window->effects().onPositionUpdate(owner.previousFull, owner.window->getFullWindowBoundingBox(), Desktop::View::WINDOW_UPDATE_ANIMATION);
+        owner.window->effects().onPositionUpdate(owner.previousFull, owner.window->getFullWindowBoundingBox(), Desktop::View::eWindowUpdateSource::WINDOW_UPDATE_ANIMATION);
     }
 
     // post-damage each owner once (new state) + schedule frames
@@ -392,7 +393,7 @@ void CHyprAnimationManager::resetTickState() {
     m_tickScheduled = false;
 }
 
-std::string CHyprAnimationManager::styleValidInConfigVar(const std::string& config, const std::string& style) {
+std::string_view CHyprAnimationManager::styleValidInConfigVar(const std::string& config, const std::string& style) {
     if (config.starts_with("window")) {
         if (style.starts_with("slide") || style == "gnome" || style == "gnomed")
             return "";

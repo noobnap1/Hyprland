@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace Desktop::View {
-    enum eViewType : uint8_t;
+    enum class eViewType : uint8_t;
     class IView;
     class CWindow;
     class CLayerSurface;

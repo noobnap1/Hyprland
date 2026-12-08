@@ -29,7 +29,7 @@ namespace Render {
 
 namespace Desktop::View {
     class CWindow;
-    enum eWindowAlpha : uint8_t;
+    enum class eWindowAlpha : uint8_t;
 
     class CWindowPresentation {
       public:

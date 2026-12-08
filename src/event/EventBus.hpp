@@ -23,7 +23,7 @@ namespace Render {
 }
 
 namespace Desktop {
-    enum eFocusReason : uint32_t;
+    enum class eFocusReason : uint32_t;
 }
 
 namespace Desktop::View {
@@ -44,7 +44,7 @@ namespace Event {
 
     struct SViewDestroyEvent {
         PHLVIEWREF               view;
-        Desktop::View::eViewType type = Desktop::View::VIEW_TYPE_WINDOW;
+        Desktop::View::eViewType type = Desktop::View::eViewType::VIEW_TYPE_WINDOW;
     };
 
     class CEventBus {
@@ -62,7 +62,7 @@ namespace Event {
           public:
             // maps a name to a ValidVariant
             // must have the same order as ValidVariant
-            enum eType : uint8_t {
+            enum class eType : uint8_t {
                 TYPE_BOOL          = 0,
                 TYPE_INT           = 1,
                 TYPE_DOUBLE        = 2,

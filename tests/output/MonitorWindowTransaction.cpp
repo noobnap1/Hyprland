@@ -1129,7 +1129,7 @@ TEST_F(CMonitorWindowTransactionTest, ZeroTimeoutPublishesFullscreenAndPeerOpaci
 
         EXPECT_EQ(controller()->getPresentedFullscreenModes(window).internal, mode);
         EXPECT_EQ(controller()->getPresentedFullscreenModes(workspace).internal, mode);
-        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(WINDOW_ALPHA_FULLSCREEN), mode == FSMODE_FULLSCREEN ? 0.F : 1.F);
+        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN), mode == FSMODE_FULLSCREEN ? 0.F : 1.F);
         EXPECT_FALSE(workspace->m_fullscreenPresentation);
         EXPECT_FALSE(window->presentation().hasPendingState());
         EXPECT_FALSE(peer->presentation().hasPendingState());
@@ -1204,8 +1204,8 @@ TEST_F(CMonitorWindowTransactionTest, RelayoutAfterSwitchingToZeroPreservesPendi
     const auto handler = workspace->space()->algorithm()->tiledAlgo()->getFSHandler();
     handler->setTargetFullscreenModeInternal(window->windowTarget(), FSMODE_FULLSCREEN);
     window->presentation().refreshValues();
-    window->presentation().alpha(WINDOW_ALPHA_ACTIVE)->warp();
-    ASSERT_FLOAT_EQ(window->presentation().alphaValue(WINDOW_ALPHA_ACTIVE), 0.4F);
+    window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->warp();
+    ASSERT_FLOAT_EQ(window->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_ACTIVE), 0.4F);
 
     window->presentation().stageFullscreen();
     handler->setTargetFullscreenModeInternal(window->windowTarget(), FSMODE_NONE);
@@ -1222,7 +1222,7 @@ TEST_F(CMonitorWindowTransactionTest, RelayoutAfterSwitchingToZeroPreservesPendi
 
     EXPECT_EQ(appliedGoal(window), latest);
     EXPECT_EQ(controller()->getPresentedFullscreenModes(window).internal, FSMODE_NONE);
-    EXPECT_FLOAT_EQ(window->presentation().alphaValue(WINDOW_ALPHA_ACTIVE), 1.F);
+    EXPECT_FLOAT_EQ(window->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_ACTIVE), 1.F);
     EXPECT_FALSE(window->presentation().hasPendingState());
     EXPECT_FALSE(workspace->m_fullscreenPresentation);
     EXPECT_FALSE(pending(window));
@@ -1902,7 +1902,7 @@ TEST_F(CMonitorWindowTransactionTest, DestructionDuringRemovalReleasesRemainingG
     ASSERT_TRUE(fadeout);
     ASSERT_FALSE(fadeout->done());
     int callbacks = 0;
-    removed->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
+    removed->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
         ++callbacks;
         m_monitor->m_windowTransaction.reset();
     });
@@ -1927,7 +1927,7 @@ TEST_F(CMonitorWindowTransactionTest, RemovalPreservesReplacementBatchQueuedByDe
     removed->presentation().setFullscreenAlpha(0.5F);
     const CBox goal{10, 20, 200, 160};
     int        callbacks = 0;
-    removed->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
+    removed->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
         ++callbacks;
         m_monitor->m_windowTransaction->queue(next, goal);
     });
@@ -1954,7 +1954,7 @@ TEST_F(CMonitorWindowTransactionTest, IncomingWorkspaceAndBothTileSizesPublishTo
         first->m_workspace  = active;
         second->m_workspace = hidden;
         m_monitor->m_size   = {400, 300};
-        second->presentation().alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
+        second->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
 
         stageWorkspace(second, active);
         const CBox firstGoal{0, 0, 200, 300}, secondGoal{200, 0, 200, 300};
@@ -1978,7 +1978,7 @@ TEST_F(CMonitorWindowTransactionTest, IncomingWorkspaceAndBothTileSizesPublishTo
         EXPECT_TRUE(g_pHyprRenderer->shouldRenderWindow(second, m_monitor));
         EXPECT_EQ(first->geometricBox(IGeometric::GEOMETRIC_CURRENT), firstGoal);
         EXPECT_EQ(second->geometricBox(IGeometric::GEOMETRIC_CURRENT), secondGoal);
-        EXPECT_FLOAT_EQ(second->presentation().alphaValue(WINDOW_ALPHA_MOVE_FROM_WORKSPACE), 1.F);
+        EXPECT_FLOAT_EQ(second->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE), 1.F);
         transaction.onPostRender();
     }
 }
@@ -2074,7 +2074,7 @@ TEST_F(CMonitorWindowTransactionTest, FullscreenClassificationAndPeerOpacityWait
         for (const auto& w : {window, peer}) {
             w->m_workspace = workspace;
             w->windowTarget()->setSpaceGhost(workspace->space());
-            w->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
+            w->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
         }
         const auto handler    = workspace->space()->algorithm()->tiledAlgo()->getFSHandler();
         const auto beforeMode = entering ? FSMODE_NONE : FSMODE_FULLSCREEN;
@@ -2082,9 +2082,9 @@ TEST_F(CMonitorWindowTransactionTest, FullscreenClassificationAndPeerOpacityWait
         handler->setTargetFullscreenModeInternal(window->windowTarget(), beforeMode);
         handler->setNoMembersAboveFullscreen();
         Animation::Workspace::applyFullscreenFade(workspace);
-        window->presentation().alpha(WINDOW_ALPHA_ACTIVE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("borderangle"));
         window->presentation().refreshValues();
-        window->presentation().alpha(WINDOW_ALPHA_ACTIVE)->warp();
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->warp();
         const auto before = appliedGoal(window);
         const CBox goal   = entering ? CBox{0, 0, 400, 300} : CBox{20, 30, 200, 160};
 
@@ -2103,8 +2103,8 @@ TEST_F(CMonitorWindowTransactionTest, FullscreenClassificationAndPeerOpacityWait
         EXPECT_EQ(peer->isBlockedByFullscreen(), entering);
         EXPECT_EQ(controller()->getPresentedFullscreenModes(workspace).internal, beforeMode);
         EXPECT_EQ(window->geometricBox(IGeometric::GEOMETRIC_CURRENT), before);
-        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(WINDOW_ALPHA_FULLSCREEN), entering ? 1.F : 0.F);
-        EXPECT_FLOAT_EQ(window->presentation().alphaValue(WINDOW_ALPHA_ACTIVE), entering ? 1.F : 0.4F);
+        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN), entering ? 1.F : 0.F);
+        EXPECT_FLOAT_EQ(window->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_ACTIVE), entering ? 1.F : 0.4F);
         EXPECT_EQ(window->presentation().renderBorderSize() > 0, entering);
         commit(window, goal.size(), goal.size());
         EXPECT_EQ(controller()->getPresentedFullscreenModes(window).internal, beforeMode);
@@ -2114,8 +2114,8 @@ TEST_F(CMonitorWindowTransactionTest, FullscreenClassificationAndPeerOpacityWait
         EXPECT_EQ(controller()->isPresentedFullscreen(window), entering);
         EXPECT_EQ(controller()->isAllowedOverPresentedFullscreen(peer), !entering);
         EXPECT_EQ(controller()->getPresentedFullscreenModes(workspace).internal, afterMode);
-        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(WINDOW_ALPHA_FULLSCREEN), entering ? 0.F : 1.F);
-        EXPECT_FLOAT_EQ(window->presentation().alphaValue(WINDOW_ALPHA_ACTIVE), entering ? 0.4F : 1.F);
+        EXPECT_FLOAT_EQ(peer->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN), entering ? 0.F : 1.F);
+        EXPECT_FLOAT_EQ(window->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_ACTIVE), entering ? 0.4F : 1.F);
         EXPECT_EQ(window->presentation().renderBorderSize() > 0, !entering);
         Desktop::windowState()->clear();
     }
@@ -2184,20 +2184,20 @@ TEST_F(CMonitorWindowTransactionTest, WorkspaceFadeCompletesBeforeReturningFromA
         transaction.onPostRender();
         if (animated) {
             EXPECT_TRUE(presentation.movingFromMonitor());
-            EXPECT_FLOAT_EQ(presentation.alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->goal(), 0.F);
-            presentation.alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->warp();
+            EXPECT_FLOAT_EQ(presentation.alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->goal(), 0.F);
+            presentation.alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->warp();
         }
         EXPECT_FALSE(presentation.movingFromMonitor());
-        EXPECT_FLOAT_EQ(presentation.alphaValue(WINDOW_ALPHA_MOVE_TO_WORKSPACE), 1.F);
+        EXPECT_FLOAT_EQ(presentation.alphaValue(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE), 1.F);
 
         stageWorkspace(window, active);
         EXPECT_EQ(presentation.workspace(), hidden);
         transaction.onPreRender();
         transaction.onPostRender();
-        presentation.alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->warp();
+        presentation.alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->warp();
         EXPECT_EQ(presentation.workspace(), active);
-        EXPECT_FLOAT_EQ(presentation.alphaValue(WINDOW_ALPHA_MOVE_FROM_WORKSPACE), 1.F);
-        EXPECT_FLOAT_EQ(presentation.alphaValue(WINDOW_ALPHA_MOVE_TO_WORKSPACE), 1.F);
+        EXPECT_FLOAT_EQ(presentation.alphaValue(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE), 1.F);
+        EXPECT_FLOAT_EQ(presentation.alphaValue(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE), 1.F);
     }
 }
 
@@ -2290,14 +2290,14 @@ TEST_F(CMonitorWindowTransactionTest, NestedReleasePublishesTheLastSharedFullscr
     other->m_workspace                     = unrelated;
     m_monitor->m_enabled = nextMonitor->m_enabled = true;
     for (const auto& window : {peer, other})
-        window->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setValueAndWarp(0.F);
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setValueAndWarp(0.F);
     moved->presentation().stageFullscreen();
     other->presentation().stageFullscreen();
     stageWorkspace(moved, destination);
     const CBox goal{10, 20, 200, 160};
     nextMonitor->m_windowTransaction->queue(moved, goal);
     int callbacks = 0;
-    other->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
+    other->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
         ++callbacks;
         nextMonitor->m_windowTransaction->clear();
     });
@@ -2305,7 +2305,7 @@ TEST_F(CMonitorWindowTransactionTest, NestedReleasePublishesTheLastSharedFullscr
     EXPECT_EQ(callbacks, 1);
     EXPECT_FALSE(source->m_fullscreenPresentation);
     EXPECT_FALSE(unrelated->m_fullscreenPresentation);
-    EXPECT_FLOAT_EQ(peer->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->goal(), 1.F);
+    EXPECT_FLOAT_EQ(peer->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->goal(), 1.F);
 }
 
 TEST_F(CMonitorWindowTransactionTest, ClearingPreservesADeadlineQueuedByDeferredAlpha) {
@@ -2317,7 +2317,7 @@ TEST_F(CMonitorWindowTransactionTest, ClearingPreservesADeadlineQueuedByDeferred
     window->presentation().setFullscreenAlpha(0.5F);
     const CBox goal{10, 20, 200, 160};
     int        callbacks = 0;
-    window->presentation().alpha(WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
+    window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setCallbackOnBegin([&](auto) {
         if (++callbacks == 1)
             m_monitor->m_windowTransaction->queue(window, goal);
     });

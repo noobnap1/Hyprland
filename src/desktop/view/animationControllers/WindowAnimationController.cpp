@@ -177,7 +177,7 @@ Animation::SViewAnimationContext CWindowAnimationController::animateOut() const 
     ctx.size.from = m_parent->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
     ctx.size.to   = m_parent->size(Desktop::View::IGeometric::GEOMETRIC_GOAL);
 
-    ctx.alpha = {.from = m_parent->presentation().alpha(WINDOW_ALPHA_FADE)->value(), .to = 0.F};
+    ctx.alpha = {.from = m_parent->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->value(), .to = 0.F};
 
     // Do not apply movement anims to X11 ORs
     if (!m_parent->backend().traits().suggestsNoBorder)
@@ -189,9 +189,9 @@ Animation::SViewAnimationContext CWindowAnimationController::animateOut() const 
 void CWindowAnimationController::apply(const Animation::SViewAnimationContext& ctx) const {
     m_parent->positionAnimation()->setValueAndWarp(ctx.pos.from);
     m_parent->sizeAnimation()->setValueAndWarp(ctx.size.from);
-    m_parent->presentation().alpha(WINDOW_ALPHA_FADE)->setValueAndWarp(ctx.alpha.from);
+    m_parent->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setValueAndWarp(ctx.alpha.from);
 
     m_parent->move(ctx.pos.to);
     m_parent->resize(ctx.size.to);
-    *m_parent->presentation().alpha(WINDOW_ALPHA_FADE) = ctx.alpha.to;
+    *m_parent->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE) = ctx.alpha.to;
 }

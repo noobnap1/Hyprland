@@ -247,8 +247,8 @@ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow, PHLMONITOR pMonitor) {
         return true;
 
     // if the window is being moved to a workspace that is not invisible, and the alpha is > 0.F, render it.
-    if (pWindow->presentation().movingFromMonitor() && pWindow->presentation().alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->isBeingAnimated() &&
-        pWindow->presentation().alphaValue(WINDOW_ALPHA_MOVE_TO_WORKSPACE) > 0.F && !PWINDOWWORKSPACE->visible())
+    if (pWindow->presentation().movingFromMonitor() && pWindow->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->isBeingAnimated() &&
+        pWindow->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE) > 0.F && !PWINDOWWORKSPACE->visible())
         return true;
 
     if (PWINDOWWORKSPACE && PWINDOWWORKSPACE->m_monitor == pMonitor) {
@@ -257,7 +257,7 @@ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow, PHLMONITOR pMonitor) {
 
         // if hidden behind fullscreen
         if (Fullscreen::controller()->getPresentedFullscreenWindow(PWINDOWWORKSPACE) && !Fullscreen::controller()->isAllowedOverPresentedFullscreen(pWindow) &&
-            pWindow->presentation().alphaValue(WINDOW_ALPHA_FADE) * pWindow->presentation().alphaValue(WINDOW_ALPHA_FULLSCREEN) == 0)
+            pWindow->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FADE) * pWindow->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) == 0)
             return false;
 
         if (!PWINDOWWORKSPACE->m_renderOffset->isBeingAnimated() && !PWINDOWWORKSPACE->m_alpha->isBeingAnimated() && !PWINDOWWORKSPACE->visible())
@@ -315,13 +315,15 @@ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow) {
     if (PWORKSPACE && PWORKSPACE->visible())
         return true;
 
-    for (auto const& m : State::monitorState()->monitors()) {
-        if (PWORKSPACE && PWORKSPACE->m_monitor == m && (PWORKSPACE->m_renderOffset->isBeingAnimated() || PWORKSPACE->m_alpha->isBeingAnimated()))
+    auto const& monitors = State::monitorState()->monitors();
+
+    return std::ranges::any_of(monitors, [&](auto const& m) {
+        if (PWORKSPACE && PWORKSPACE->m_monitor == m &&
+            (PWORKSPACE->m_renderOffset->isBeingAnimated() || PWORKSPACE->m_alpha->isBeingAnimated()))
             return true;
 
-        if (m->m_activeSpecialWorkspace == PWORKSPACE)
-            return true;
-    }
+        return m->m_activeSpecialWorkspace == PWORKSPACE;
+    });
 
     return false;
 }
@@ -372,7 +374,7 @@ void IHyprRenderer::renderWorkspaceWindowsFullscreen(CRenderContext& ctx, PHLMON
         if (mode != eSceneMode::MONITOR && w->isFloating() && (w->m_state & WINDOW_STATE_PINNED))
             continue;
 
-        if (w->presentation().alphaValue(WINDOW_ALPHA_FADE) * w->presentation().alphaValue(WINDOW_ALPHA_FULLSCREEN) == 0.f)
+        if (w->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FADE) * w->presentation().alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) == 0.f)
             continue;
 
         if (Fullscreen::controller()->isPresentedFullscreen(w))
@@ -1425,14 +1427,14 @@ SP<ITexture> IHyprRenderer::getBackground(CRenderContext& ctx, PHLMONITOR pMonit
 
     LOG(Log::DEBUG, "BGTex created for monitor {}", pMonitor->m_name);
 
-    const int monW  = (int)std::round(pMonitor->m_transformedSize.x);
-    const int monH  = (int)std::round(pMonitor->m_transformedSize.y);
+    const int monW  = static_cast<int>(std::round(pMonitor->m_transformedSize.x));
+    const int monH  = static_cast<int>(std::round(pMonitor->m_transformedSize.y));
     const int origW = backgroundTexture->m_size.x;
     const int origH = backgroundTexture->m_size.y;
 
     if (monW > 0 && monH > 0) {
-        const double scaleX = (double)monW / origW;
-        const double scaleY = (double)monH / origH;
+        const double scaleX = static_cast<double>(monW) / origW;
+        const double scaleY = static_cast<double>(monH) / origH;
         const double scale  = std::max(scaleX, scaleY);
 
         // scale the background if it's larger than the monitor

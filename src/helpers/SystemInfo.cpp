@@ -5,6 +5,7 @@
 #include "../version.h"
 #include "../plugins/PluginAPI.hpp"
 #include "../plugins/PluginSystem.hpp"
+#include "../render/Renderer.hpp"
 #include "../render/OpenGL.hpp"
 #include "../config/ConfigManager.hpp"
 #include "../state/MonitorState.hpp"

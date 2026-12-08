@@ -44,7 +44,7 @@ namespace Monitor {
 }
 
 namespace Desktop {
-    enum eFocusReason : uint32_t;
+    enum class eFocusReason : uint32_t;
 }
 
 namespace Desktop::View {
@@ -58,13 +58,13 @@ namespace Desktop::View {
     class CWindowStateEventTracker;
     class CWindowSwallowController;
 
-    enum eWindowUpdateSource : uint8_t {
+    enum class eWindowUpdateSource : uint8_t {
         WINDOW_UPDATE_ANIMATION = 0,
         WINDOW_UPDATE_MOUSE,
         WINDOW_UPDATE_LAYOUT,
     };
 
-    enum eGetWindowProperties : uint16_t {
+    enum class eGetWindowProperties : uint16_t {
         WINDOW_ONLY              = 0,
         RESERVED_EXTENTS         = 1 << 0,
         INPUT_EXTENTS            = 1 << 1,
@@ -77,7 +77,7 @@ namespace Desktop::View {
         FOLLOW_MOUSE_CHECK       = 1 << 8,
     };
 
-    enum eWindowAlpha : uint8_t {
+    enum class eWindowAlpha : uint8_t {
         WINDOW_ALPHA_FADE = 0,
         WINDOW_ALPHA_ACTIVE,
         WINDOW_ALPHA_FULLSCREEN,
@@ -123,19 +123,22 @@ namespace Desktop::View {
         std::optional<bool>      fullscreen;
         std::optional<bool>      maximized;
         std::optional<MONITORID> fullscreenMonitor;
-        enum eOrigin : uint8_t {
+        enum class eOrigin : uint8_t {
             ORIGIN_BACKEND,
             ORIGIN_FOREIGN_TOPLEVEL,
-        } origin = ORIGIN_BACKEND;
+        } origin = eOrigin::ORIGIN_BACKEND;
     };
 
-    class CWindow : public virtual IView, public virtual CGeometricMovableAnimated, public virtual IAlphaModifiable, public virtual CPopupOwner, public virtual CSubsurfaceOwner {
+    class CWindow : public virtual IView, public virtual IAlphaModifiable {
       public:
         static PHLWINDOW create(UP<IWindowBackend> backend);
         static PHLWINDOW fromView(SP<IView>);
 
       private:
         CWindow(UP<IWindowBackend> backend);
+        Desktop::View::CGeometricMovableAnimated m_geometricMovableAnimated;
+        CPopupOwner m_popupOwner;
+        CSubsurfaceOwner m_subsurfaceOwner;
 
       public:
         virtual ~CWindow();
@@ -157,9 +160,9 @@ namespace Desktop::View {
 
         virtual eViewType                                         type() const override;
         virtual bool                                              mapped() const override;
-        Vector2D                                                  position(eGeometricValueType type) const override;
-        Vector2D                                                  size(eGeometricValueType type) const override;
-        CBox                                                      geometricBox(eGeometricValueType type) const override;
+        Vector2D                                                  position(CGeometricMovableAnimated::eGeometricValueType type) const override;
+        Vector2D                                                  size(CGeometricMovableAnimated::eGeometricValueType type) const override;
+        CBox                                                      geometricBox(CGeometricMovableAnimated::eGeometricValueType type) const override;
         void                                                      move(const Vector2D& position) override;
         void                                                      resize(const Vector2D& size) override;
         void                                                      setBox(const CBox& box) override;

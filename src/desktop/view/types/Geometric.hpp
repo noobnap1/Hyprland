@@ -9,7 +9,7 @@
 namespace Desktop::View {
     class IGeometric {
       public:
-        enum eGeometricValueType : uint8_t {
+        enum class eGeometricValueType : uint8_t {
             GEOMETRIC_CURRENT = 0,
             GEOMETRIC_GOAL,
         };

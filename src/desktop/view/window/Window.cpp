@@ -595,7 +595,7 @@ void CWindow::onMap() {
         }
     });
 
-    m_presentation->alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(1.F);
+    m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(1.F);
 
     m_presentation->setAnimatingIn(true);
 
@@ -659,7 +659,7 @@ bool CWindow::isBlockedByFullscreen() const {
 }
 
 bool CWindow::isFadingOutUnderFullscreen() const {
-    return isBlockedByFullscreen() && m_presentation->alpha(WINDOW_ALPHA_FULLSCREEN)->isBeingAnimated() && m_presentation->alphaValue(WINDOW_ALPHA_FULLSCREEN) > 0.F;
+    return isBlockedByFullscreen() && m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->isBeingAnimated() && m_presentation->alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) > 0.F;
 }
 
 bool CWindow::shouldRenderOverFullscreen() const {
@@ -1522,10 +1522,10 @@ void CWindow::mapWindow() {
         if (!m_backend->isX11() || !g_pInputManager->hasHeldButtons() || !TRAITS.overrideRedirect)
             Desktop::focusState()->fullWindowFocus(m_self.lock(), FOCUS_REASON_NEW_WINDOW);
 
-        m_presentation->alpha(WINDOW_ALPHA_ACTIVE)->setValueAndWarp(*PACTIVEALPHA);
+        m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->setValueAndWarp(*PACTIVEALPHA);
         m_presentation->warpDimPercent(m_ruleApplicator->noDim().valueOrDefault() ? 0.F : *PDIMSTRENGTH);
     } else {
-        m_presentation->alpha(WINDOW_ALPHA_ACTIVE)->setValueAndWarp(*PINACTIVEALPHA);
+        m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->setValueAndWarp(*PINACTIVEALPHA);
         m_presentation->warpDimPercent(0.F);
     }
 
@@ -1581,7 +1581,7 @@ void CWindow::mapWindow() {
     // do animations
     m_realPosition->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsIn"));
     m_realSize->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsIn"));
-    m_presentation->alpha(WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeIn"));
+    m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeIn"));
     m_presentation->applyAnimateIn();
 
     m_realPosition->setCallbackOnEnd(setVector2DAnimToMove);
@@ -1594,7 +1594,7 @@ void CWindow::mapWindow() {
         !m_target->floating()) {
         m_fullscreenPolicy->setAllowedOverFullscreen(false);
         updateFullscreenInputState();
-        m_presentation->alpha(WINDOW_ALPHA_FULLSCREEN)->setValueAndWarp(0.f);
+        m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->setValueAndWarp(0.f);
     }
 
     if (g_pSeatManager->m_mouse.expired() || !g_pInputManager->isConstrained())
@@ -1769,12 +1769,12 @@ void CWindow::unmapWindow() {
         *m_realPosition = m_realPosition->value() + Vector2D(0.01f, 0.01f); // it has to be animated, otherwise CesktopAnimationManager will ignore it
 
     const float FADEOUTALPHA =
-        m_presentation->alphaValue(WINDOW_ALPHA_FADE) * m_presentation->alphaValue(WINDOW_ALPHA_FULLSCREEN) * m_presentation->alphaValue(WINDOW_ALPHA_LAYOUT);
+        m_presentation->alphaValue(eWindowAlpha::WINDOW_ALPHA_FADE) * m_presentation->alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) * m_presentation->alphaValue(eWindowAlpha::WINDOW_ALPHA_LAYOUT);
 
     // FIXME: this shouldn't be needed but it is because style is decided by the fuckin anim from this
     m_realPosition->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsOut"));
     m_realSize->setConfig(Config::animationTree()->getAnimationPropertyConfig("windowsOut"));
-    m_presentation->alpha(WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeOut"));
+    m_presentation->alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->setConfig(Config::animationTree()->getAnimationPropertyConfig("fadeOut"));
 
     Desktop::fadingOutState()->add(CWindowFadeout::create(m_self.lock(), SNAPSHOTS->monitor, FADEOUTALPHA, SNAPSHOTS->workspace));
 

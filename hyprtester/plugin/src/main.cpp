@@ -552,15 +552,15 @@ static SDispatchResult           probePopupOpacity(Render::CRenderContext& ctx, 
         return NOT_READY("Parent alpha must be settled at one before probing");
 
     const std::array<PHLANIMVARREF<float>, 9> ALPHAS = {
-        window->presentation().alpha(WINDOW_ALPHA_FADE),
-        window->presentation().alpha(WINDOW_ALPHA_ACTIVE),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FADE),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE),
         window->m_workspace->m_alpha,
         popups[0]->alpha()[POPUP_ALPHA_FADE],
         popups[1]->alpha()[POPUP_ALPHA_FADE],
-        window->presentation().alpha(WINDOW_ALPHA_FULLSCREEN),
-        window->presentation().alpha(WINDOW_ALPHA_LAYOUT),
-        window->presentation().alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE),
-        window->presentation().alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE),
+        window->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE),
     };
     for (const auto& alpha : ALPHAS) {
         if (alpha->isBeingAnimated() || alpha->value() != alpha->goal())

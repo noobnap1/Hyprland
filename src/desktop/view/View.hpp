@@ -7,7 +7,7 @@
 #include <cstdint>
 
 namespace Desktop::View {
-    enum eViewType : uint8_t {
+    enum class eViewType : uint8_t {
         VIEW_TYPE_WINDOW = 0,
         VIEW_TYPE_SUBSURFACE,
         VIEW_TYPE_POPUP,
@@ -37,7 +37,7 @@ namespace Desktop::View {
 
       private:
         WP<IView> m_self;
-        eViewType m_type        = VIEW_TYPE_WINDOW;
+        eViewType m_type        = eViewType::VIEW_TYPE_WINDOW;
         uintptr_t m_address     = 0;
         bool      m_initialized = false;
     };

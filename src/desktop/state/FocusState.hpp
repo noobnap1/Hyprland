@@ -6,7 +6,7 @@
 class CWLSurfaceResource;
 
 namespace Desktop {
-    enum eFocusReason : uint32_t {
+    enum class eFocusReason : uint32_t {
         FOCUS_REASON_UNKNOWN                      = 0,
         FOCUS_REASON_FFM                          = 1 << 0,
         FOCUS_REASON_KEYBIND                      = 1 << 1,

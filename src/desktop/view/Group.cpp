@@ -206,7 +206,7 @@ void CGroup::replaceMember(PHLWINDOW oldWindow, PHLWINDOW newWindow, std::option
         g_layoutManager->removeTarget(newWindow->layoutTarget());
 
     oldWindow->setInputBlocked(FOCUS_BLOCK_GROUP_INACTIVE, false);
-    *oldWindow->presentation().alpha(WINDOW_ALPHA_LAYOUT) = 1.F;
+    *oldWindow->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT) = 1.F;
     oldWindow->windowTarget()->setSpaceGhost(nullptr);
     oldWindow->grouping().detach();
     removeWindowDecos(oldWindow);
@@ -252,7 +252,7 @@ void CGroup::remove(PHLWINDOW w, Math::eDirection dir, eRemoveFromGroupReason re
     removeWindowDecos(w);
 
     w->setInputBlocked(FOCUS_BLOCK_GROUP_INACTIVE, false);
-    *w->presentation().alpha(WINDOW_ALPHA_LAYOUT) = 1.F;
+    *w->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT) = 1.F;
 
     const bool REMOVING_GROUP = m_windows.size() <= 1;
 
@@ -416,14 +416,14 @@ void CGroup::updateWindowVisibility() {
         if (i == m_current) {
             auto& x = m_windows.at(i);
             x->setInputBlocked(FOCUS_BLOCK_GROUP_INACTIVE, false);
-            *x->presentation().alpha(WINDOW_ALPHA_LAYOUT) = 1.F;
+            *x->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT) = 1.F;
             x->m_ruleApplicator->propertiesChanged(Desktop::Rule::RULE_PROP_GROUP | Desktop::Rule::RULE_PROP_ON_WORKSPACE);
             x->presentation().updateDecorations();
             x->presentation().refreshValues();
         } else {
             auto& x = m_windows.at(i);
             x->setInputBlocked(FOCUS_BLOCK_GROUP_INACTIVE, true);
-            *x->presentation().alpha(WINDOW_ALPHA_LAYOUT) = 0.F;
+            *x->presentation().alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT) = 0.F;
         }
     }
 

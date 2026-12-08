@@ -56,8 +56,6 @@ namespace Pointer {
 }
 
 namespace Render {
-    using CScopeGuard = Hyprutils::Utils::CScopeGuard;
-
     class IElementRenderer;
     class CRenderPass;
     class CMonitorScene;
@@ -84,7 +82,7 @@ namespace Render {
         IHyprRenderer();
         virtual ~IHyprRenderer();
 
-        enum eType : uint8_t {
+        enum class eType : uint8_t {
             RT_GL = 1,
             RT_VK = 2,
         };
@@ -159,7 +157,7 @@ namespace Render {
 
         static void            addPassElement(CRenderContext& ctx, UP<IPassElement>&& element);
         static CRenderPass&    currentPass(CRenderContext& ctx);
-        static UP<CScopeGuard> redirectPass(CRenderContext& ctx, CRenderPass* pass);
+        static UP<Hyprutils::Utils::CScopeGuard> redirectPass(CRenderContext& ctx, CRenderPass* pass);
 
         SP<ITexture> renderSplash(const std::function<SP<ITexture>(const int, const int, unsigned char* const)>& handleData, const int fontSize, const int maxWidth = 1024,
                                   const int maxHeight = 1024);

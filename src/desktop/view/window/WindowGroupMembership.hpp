@@ -9,7 +9,7 @@ namespace Desktop::View {
     class CGroup;
     class CWindow;
 
-    enum eGroupRules : uint8_t {
+    enum class eGroupRules : uint8_t {
         // effective only during first map, except for _ALWAYS variant
         GROUP_NONE        = 0,
         GROUP_SET         = 1 << 0, // Open as new group or add to focused group

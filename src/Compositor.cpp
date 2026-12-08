@@ -36,6 +36,8 @@
 #include "debug/crash/CrashReporter.hpp"
 #include "render/GLRenderer.hpp"
 #include "render/ShaderLoader.hpp"
+#include "render/VKRenderer.hpp"
+#include "render/vulkan/Vulkan.hpp"
 #ifdef USES_SYSTEMD
 #include <helpers/SdDaemon.hpp> // for SdNotify
 #endif
@@ -652,6 +654,7 @@ void CCompositor::cleanup() {
     Toolkit::host().reset();
     g_pHyprRenderer.reset();
     g_pProtocolManager.reset();
+    Render::VK::g_pHyprVulkan.reset();
     g_pHyprOpenGL.reset();
     Render::g_pShaderLoader.reset();
     Keybinds::mgr().reset();

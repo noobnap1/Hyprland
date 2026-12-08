@@ -54,7 +54,7 @@ class CDecorationSnapshot {
     std::span<const SP<IHyprWindowDecoration>> m_decorations;
 };
 
-CWindowPresentation::CWindowPresentation(CWindow& window) : m_window(window), m_alpha(WINDOW_ALPHA_LAST), m_animationController(&window) {
+CWindowPresentation::CWindowPresentation(CWindow& window) : m_window(window), m_alpha(eWindowAlpha::WINDOW_ALPHA_LAST), m_animationController(&window) {
     ;
 }
 
@@ -71,15 +71,15 @@ void CWindowPresentation::initialize() {
     addDecorationInternal(m_glowDecoration);
 
     m_borderDecoration->initializeAnimations();
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_FADE), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_ACTIVE), Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"), WINDOW, AVARDAMAGE_ENTIRE);
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_FULLSCREEN), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_LAYOUT), Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_FADE), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE), Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT), Config::animationTree()->getAnimationPropertyConfig("fadeSwitch"), WINDOW, AVARDAMAGE_ENTIRE);
     m_shadowDecoration->initializeAnimations();
     m_glowDecoration->initializeAnimations();
     Animation::mgr()->createAnimation(0.F, m_dimPercent, Config::animationTree()->getAnimationPropertyConfig("fadeDim"), WINDOW, AVARDAMAGE_ENTIRE);
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE), Config::animationTree()->getAnimationPropertyConfig("fadeOut"), WINDOW, AVARDAMAGE_ENTIRE);
-    Animation::mgr()->createAnimation(1.F, alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE), Config::animationTree()->getAnimationPropertyConfig("fadeOut"), WINDOW, AVARDAMAGE_ENTIRE);
+    Animation::mgr()->createAnimation(1.F, alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE), Config::animationTree()->getAnimationPropertyConfig("fadeIn"), WINDOW, AVARDAMAGE_ENTIRE);
     Animation::mgr()->createAnimation(0.F, m_notRespondingTint, Config::animationTree()->getAnimationPropertyConfig("fade"), WINDOW, AVARDAMAGE_ENTIRE);
 }
 
@@ -232,7 +232,7 @@ bool CWindowPresentation::opaque() const {
 }
 
 bool CWindowPresentation::opaque(const Render::SWindowRenderPresentation& presentation) const {
-    if (alphaValue(WINDOW_ALPHA_FADE) != 1.f || alphaValue(WINDOW_ALPHA_FULLSCREEN) != 1.f || alphaValue(WINDOW_ALPHA_ACTIVE) != 1.f)
+    if (alphaValue(eWindowAlpha::WINDOW_ALPHA_FADE) != 1.f || alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) != 1.f || alphaValue(eWindowAlpha::WINDOW_ALPHA_ACTIVE) != 1.f)
         return false;
 
     if (m_window.wlSurface()->small() && !m_window.wlSurface()->m_fillIgnoreSmall)
@@ -324,7 +324,7 @@ const std::optional<Fullscreen::SWindowFullscreenPresentation>& CWindowPresentat
 
 bool CWindowPresentation::isFadingOutUnderFullscreen() const {
     return Fullscreen::controller()->getPresentedFullscreenWindow(workspace()) && !Fullscreen::controller()->isAllowedOverPresentedFullscreen(m_window.m_self.lock()) &&
-        alpha(WINDOW_ALPHA_FULLSCREEN)->isBeingAnimated() && alphaValue(WINDOW_ALPHA_FULLSCREEN) > 0.F;
+        alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->isBeingAnimated() && alphaValue(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) > 0.F;
 }
 
 bool CWindowPresentation::shouldRenderOverFullscreen() const {
@@ -341,10 +341,10 @@ void CWindowPresentation::setFullscreenAlpha(float value) {
 }
 
 void CWindowPresentation::applyFullscreenAlpha(float value) {
-    *alpha(WINDOW_ALPHA_FULLSCREEN) = value;
+    *alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN) = value;
     static auto PANIMATIONS         = CConfigValue<Config::INTEGER>("animations:enabled");
-    if (m_window.m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !alpha(WINDOW_ALPHA_FULLSCREEN)->enabled()))
-        alpha(WINDOW_ALPHA_FULLSCREEN)->warp();
+    if (m_window.m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->enabled()))
+        alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->warp();
 }
 
 void CWindowPresentation::applyPendingState() {
@@ -358,8 +358,8 @@ void CWindowPresentation::applyPendingState() {
     if (FULLSCREEN) {
         refreshValues();
         static auto PANIMATIONS = CConfigValue<Config::INTEGER>("animations:enabled");
-        if (m_window.m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !alpha(WINDOW_ALPHA_ACTIVE)->enabled()))
-            alpha(WINDOW_ALPHA_ACTIVE)->warp();
+        if (m_window.m_ruleApplicator->noAnim().valueOr(!*PANIMATIONS || !alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->enabled()))
+            alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->warp();
     }
 }
 
@@ -390,18 +390,18 @@ void CWindowPresentation::animateWorkspaceMove(PHLWORKSPACE source, bool wasVisi
     };
 
     if (wasVisible) {
-        alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
+        alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
         setMonitorMovedFrom(source ? source->monitorID() : -1);
-        *alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE) = 0.F;
-        alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setCallbackOnEnd([this](auto) {
-            alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
+        *alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE) = 0.F;
+        alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setCallbackOnEnd([this](auto) {
+            alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
             resetMonitorMovedFrom();
         });
-        WARP(WINDOW_ALPHA_MOVE_TO_WORKSPACE);
+        WARP(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE);
     } else if (m_window.m_workspace && m_window.m_workspace->visible()) {
-        alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(0.F);
-        *alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE) = 1.F;
-        WARP(WINDOW_ALPHA_MOVE_FROM_WORKSPACE);
+        alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(0.F);
+        *alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE) = 1.F;
+        WARP(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE);
     }
 }
 
@@ -417,12 +417,12 @@ Render::SWindowPresentationState CWindowPresentation::renderPresentationState(co
         .workspaceOffset             = presentation ? presentation->m_renderOffset->value() : Vector2D{},
         .floatingOffset              = floatingOffset(),
         .workspaceAlpha              = presentation ? presentation->m_alpha->value() : 1.F,
-        .fade                        = ALPHA(WINDOW_ALPHA_FADE),
-        .active                      = ALPHA(WINDOW_ALPHA_ACTIVE),
-        .fullscreen                  = ALPHA(WINDOW_ALPHA_FULLSCREEN),
-        .layout                      = ALPHA(WINDOW_ALPHA_LAYOUT),
-        .moveToWorkspace             = ALPHA(WINDOW_ALPHA_MOVE_TO_WORKSPACE),
-        .moveFromWorkspace           = ALPHA(WINDOW_ALPHA_MOVE_FROM_WORKSPACE),
+        .fade                        = ALPHA(eWindowAlpha::WINDOW_ALPHA_FADE),
+        .active                      = ALPHA(eWindowAlpha::WINDOW_ALPHA_ACTIVE),
+        .fullscreen                  = ALPHA(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN),
+        .layout                      = ALPHA(eWindowAlpha::WINDOW_ALPHA_LAYOUT),
+        .moveToWorkspace             = ALPHA(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE),
+        .moveFromWorkspace           = ALPHA(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE),
         .hasWorkspacePresentation    = !!presentation,
         .workspaceOffsetAnimating    = presentation && presentation->m_renderOffset->isBeingAnimated(),
         .pinned                      = !!(m_window.m_state & WINDOW_STATE_PINNED),
@@ -537,16 +537,16 @@ void CWindowPresentation::setAnimatingIn(bool animating) {
 }
 
 void CWindowPresentation::prepareMap() {
-    alpha(WINDOW_ALPHA_ACTIVE)->resetAllCallbacks();
-    alpha(WINDOW_ALPHA_FADE)->resetAllCallbacks();
-    alpha(WINDOW_ALPHA_FULLSCREEN)->resetAllCallbacks();
-    alpha(WINDOW_ALPHA_LAYOUT)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_FADE)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_FULLSCREEN)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_LAYOUT)->resetAllCallbacks();
     m_dimPercent->resetAllCallbacks();
-    alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->resetAllCallbacks();
-    alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->resetAllCallbacks();
+    alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->resetAllCallbacks();
 
-    alpha(WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(1.F);
-    alpha(WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
+    alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_FROM_WORKSPACE)->setValueAndWarp(1.F);
+    alpha(eWindowAlpha::WINDOW_ALPHA_MOVE_TO_WORKSPACE)->setValueAndWarp(1.F);
 }
 
 void CWindowPresentation::dispatchMap() {
@@ -618,11 +618,11 @@ void CWindowPresentation::refreshValues() {
     const bool  IS_SHADOWED_BY_MODAL = m_window.backend().traits().hasModalChild;
 
     if (Fullscreen::controller()->isPresentedFullscreen(m_window.m_self.lock(), Fullscreen::FSMODE_FULLSCREEN))
-        *alpha(WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alphaFullscreen().valueOrDefault().applyAlpha(*PFULLSCREENALPHA);
+        *alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alphaFullscreen().valueOrDefault().applyAlpha(*PFULLSCREENALPHA);
     else if (m_window.m_self == Desktop::focusState()->window())
-        *alpha(WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alpha().valueOrDefault().applyAlpha(*PACTIVEALPHA);
+        *alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alpha().valueOrDefault().applyAlpha(*PACTIVEALPHA);
     else
-        *alpha(WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alphaInactive().valueOrDefault().applyAlpha(*PINACTIVEALPHA);
+        *alpha(eWindowAlpha::WINDOW_ALPHA_ACTIVE) = m_window.m_ruleApplicator->alphaInactive().valueOrDefault().applyAlpha(*PINACTIVEALPHA);
 
     float goalDim = 1.F;
     if (m_window.m_self == Desktop::focusState()->window() || m_window.m_ruleApplicator->noDim().valueOrDefault() || !*PDIMENABLED)

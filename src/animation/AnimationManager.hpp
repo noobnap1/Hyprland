@@ -2,6 +2,7 @@
 
 #include <hyprutils/animation/AnimationManager.hpp>
 #include <hyprutils/animation/AnimatedVariable.hpp>
+#include <string_view>
 
 #include "../defines.hpp"
 #include "../helpers/AnimatedVariable.hpp"
@@ -57,7 +58,7 @@ namespace Animation {
             pav->m_Context.pLayer = pLayer;
         }
 
-        std::string         styleValidInConfigVar(const std::string&, const std::string&);
+        std::string_view         styleValidInConfigVar(const std::string&, const std::string&);
 
         SP<CEventLoopTimer> m_animationTimer;
 
